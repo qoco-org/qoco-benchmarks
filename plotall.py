@@ -603,48 +603,31 @@ def plotall():
         < 1e-5
     )
 
-def plot_performance_curves(name, custom=False):
+SOLVER_STYLES = {
+    "clarabel": {"color": "darkviolet", "label": "Clarabel"},
+    "ecos": {"color": "mediumseagreen", "label": "ECOS"},
+    "gurobi": {"color": "coral", "label": "Gurobi"},
+    "mosek": {"color": "firebrick", "label": "Mosek"},
+    "qoco": {"color": "royalblue", "label": "QOCO"},
+    "qoco_custom": {"color": "mediumvioletred", "label": "QOCO Custom"},
+    "moreau": {"color": "darkorange", "label": "Moreau"},
+    "piqp": {"color": "teal", "label": "PIQP"},
+    "cvxgen": {"color": "olive", "label": "CVXGEN"},
+}
+
+
+def plot_performance_curves(name, custom=False, solvers=None, save_png=True):
     plt.rcParams.update({"text.usetex": True, "font.family": "serif"})
+    if solvers is None:
+        solvers = ["clarabel", "ecos", "gurobi", "mosek", "qoco"]
+        if custom:
+            solvers = solvers + ["qoco_custom"]
+
     df_perf = pd.read_csv("./results/" + name + "/relative_profile.csv")
     plt.figure(dpi=200)
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["clarabel"].values,
-        color="darkviolet",
-        label="Clarabel",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["ecos"].values,
-        color="mediumseagreen",
-        label="ECOS",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["gurobi"].values,
-        color="coral",
-        label="Gurobi",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["mosek"].values,
-        color="firebrick",
-        label="Mosek",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["qoco"].values,
-        color="royalblue",
-        label="QOCO",
-    )
-
-    if custom:
-        plt.plot(
-            df_perf["tau"].values,
-            df_perf["qoco_custom"].values,
-            color="mediumvioletred",
-            label="QOCO Custom",
-        )
+    for s in solvers:
+        style = SOLVER_STYLES.get(s, {"label": s})
+        plt.plot(df_perf["tau"].values, df_perf[s].values, **style)
 
     plt.legend(loc="lower right")
     plt.ylabel("Ratio of problem solved", usetex=True, fontsize=14)
@@ -652,50 +635,17 @@ def plot_performance_curves(name, custom=False):
     plt.grid()
     plt.xscale("log")
     plt.title("Performance Ratio", usetex=True, fontsize=14)
-    strFile = "plots/" + name + "_relative_profile.pdf"
-    if os.path.isfile(strFile):
-        os.remove(strFile)
-    plt.savefig(strFile)
+    for ext in (("pdf", "png") if save_png else ("pdf",)):
+        strFile = "plots/" + name + "_relative_profile." + ext
+        if os.path.isfile(strFile):
+            os.remove(strFile)
+        plt.savefig(strFile)
 
-    df_perf = pd.read_csv("./results/"+name+"/absolute_profile.csv")
+    df_perf = pd.read_csv("./results/" + name + "/absolute_profile.csv")
     plt.figure(dpi=200)
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["clarabel"].values,
-        color="darkviolet",
-        label="Clarabel",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["ecos"].values,
-        color="mediumseagreen",
-        label="ECOS",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["gurobi"].values,
-        color="coral",
-        label="Gurobi",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["mosek"].values,
-        color="firebrick",
-        label="Mosek",
-    )
-    plt.plot(
-        df_perf["tau"].values,
-        df_perf["qoco"].values,
-        color="royalblue",
-        label="QOCO",
-    )
-    if custom:
-        plt.plot(
-            df_perf["tau"].values,
-            df_perf["qoco_custom"].values,
-            color="mediumvioletred",
-            label="QOCO Custom",
-        )
+    for s in solvers:
+        style = SOLVER_STYLES.get(s, {"label": s})
+        plt.plot(df_perf["tau"].values, df_perf[s].values, **style)
 
     plt.legend(loc="lower right")
     plt.ylabel("Fraction of problem solved within t", usetex=True, fontsize=14)
@@ -703,7 +653,8 @@ def plot_performance_curves(name, custom=False):
     plt.grid()
     plt.xscale("log")
     plt.title("Solution Time Profile", usetex=True, fontsize=14)
-    strFile = "plots/" + name + "_absolute_profile.pdf"
-    if os.path.isfile(strFile):
-        os.remove(strFile)
-    plt.savefig(strFile)
+    for ext in (("pdf", "png") if save_png else ("pdf",)):
+        strFile = "plots/" + name + "_absolute_profile." + ext
+        if os.path.isfile(strFile):
+            os.remove(strFile)
+        plt.savefig(strFile)

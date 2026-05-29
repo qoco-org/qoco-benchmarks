@@ -154,20 +154,30 @@ def compute_shifted_geometric_mean(solvers, tmax, dir, name):
     for s in solvers:
         rs[s] /= mings
         fail[s] *= 100 / n_prob
+
+    display_names = {
+        "qoco": "QOCO",
+        "qoco_custom": "QOCO Custom",
+        "clarabel": "Clarabel",
+        "ecos": "ECOS",
+        "gurobi": "Gurobi",
+        "mosek": "Mosek",
+        "moreau": "Moreau",
+        "piqp": "PIQP",
+        "cvxgen": "CVXGEN",
+    }
+    col_spec = "l" + "c" * len(solvers)
     f = open(os.path.join("./plots", name + "_sgm.tex"), "w")
-    f.write("\\begin{tabular}{lccccc}\n")
+    f.write("\\begin{tabular}{%s}\n" % col_spec)
     f.write("  \hline\n")
-    f.write(
-        "   & \\textbf{QOCO} & \\textbf{Clarabel} & \\textbf{ECOS} & \\textbf{Gurobi} & \\textbf{Mosek} \\\ \\hline\n"
+    header_cells = " & ".join(
+        "\\textbf{%s}" % display_names.get(s, s) for s in solvers
     )
-    f.write(
-        "  Shifted GM & %.1f & %.1f & %.1f & %.1f & %.1f \\\ \n"
-        % (rs["qoco"], rs["clarabel"], rs["ecos"], rs["gurobi"], rs["mosek"])
-    )
-    f.write(
-        "  Failure Rate (\%%) & %.1f & %.1f & %.1f & %.1f & %.1f \\\ \hline \n"
-        % (fail["qoco"], fail["clarabel"], fail["ecos"], fail["gurobi"], fail["mosek"])
-    )
+    f.write("   & %s \\\ \\hline\n" % header_cells)
+    sgm_cells = " & ".join("%.1f" % rs[s] for s in solvers)
+    f.write("  Shifted GM & %s \\\ \n" % sgm_cells)
+    fail_cells = " & ".join("%.1f" % fail[s] for s in solvers)
+    f.write("  Failure Rate (\%%) & %s \\\ \hline \n" % fail_cells)
     f.write("\end{tabular}\n")
     f.close()
 
